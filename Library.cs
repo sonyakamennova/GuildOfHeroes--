@@ -61,6 +61,33 @@ public class Library {
             }
         }
         return count;
+    }     private List<Loan> _loans = new List<Loan>();
+
+    public bool IsBookBusy(Book book) {
+        foreach (Loan loan in _loans) {
+            if (loan.Status == LoanStatus.Active && loan.TargetBook == book) {
+                return true;
+            }
+        }
+        return false;
     }
+
+    public bool TryIssueBook(Loan loan, string bookTitle) {
+        Book? book = FindBookByTitle(bookTitle);
+        if (book == null) {
+            return false;
+        }
+        if (IsBookBusy(book)) {
+            return false;
+        }
+
+        if (loan.TryStart(book)) {
+            _loans.Add(loan);
+            return true;
+        }
+        return false;
+    }
+
+    
 }
 

@@ -22,43 +22,57 @@ Console.WriteLine();
 
 QuestBoard board = new QuestBoard(guild);
 
-Quest floatQuest = new Quest(101, "Вернуть поплавок", 100, 30);
-Console.WriteLine($"Поручение добавлено: {board.AddQuest(floatQuest)}");
-Console.WriteLine($">>> №{floatQuest.Id}: {floatQuest.Title} <<<");
+board.AddQuest(new Quest(101, "Вернуть поплавок", 100, 30));
+board.TryAssign(101, "Сергей");
+board.TryComplete(101);
 
-Console.WriteLine($"Назначение Сергея: {board.TryAssign(101, " сЕрГеЙ ")}");
-Hero? assigned = floatQuest.AssignedHero;
-if (assigned != null) {
-    Console.WriteLine($"Исполнитель: {assigned.Name}");
-}
-Console.WriteLine($"Опыт после назначения: {sergey.Experience}");
+board.AddQuest(new Quest(102, "Проверить нижнюю площадку", 100, 10));
+board.AddQuest(new Quest(103, "Снять мерки для насоса больницы", 100, 20));
+board.AddQuest(new Quest(104, "Обследовать ответвление", 100, 15));
 
-Console.WriteLine($"Завершение: {board.TryComplete(101)}");
-Console.WriteLine($"Опыт после завершения: {sergey.Experience}");
-Console.WriteLine($"Повторное завершение: {board.TryComplete(101)}");
-Console.WriteLine($"Опыт после повтора: {sergey.Experience}");
+Console.WriteLine($"Сергей на №102: {board.TryAssign(102, "Сергей")}");
+Console.WriteLine($"Сергей на №103: {board.TryAssign(103, "Сергей")}");
+Console.WriteLine($"Отмена №102: {board.TryCancel(102)}");
+Console.WriteLine($"Сергей на №103: {board.TryAssign(103, "Сергей")}");
+Console.WriteLine($"Завершение №103: {board.TryComplete(103)}");
+Console.WriteLine($"Ярослав на №104: {board.TryAssign(104, "Ярослав")}");
+Console.WriteLine($"Удалить Сергея: {board.TryRemoveMember("Сергей")}");
 
 Console.WriteLine();
-Console.WriteLine(floatQuest.GetInfo());
+List<Quest> quests = board.GetQuests();
+foreach (Quest quest in quests) {
+    Console.WriteLine(quest.GetInfo());
+}
+
+Console.WriteLine($"Открыто: {board.CountByStatus(QuestStatus.Open)}, " +
+                  $"назначено: {board.CountByStatus(QuestStatus.Assigned)}, " +
+                  $"выполнено: {board.CountByStatus(QuestStatus.Completed)}, " +
+                  $"отменено: {board.CountByStatus(QuestStatus.Cancelled)}");
+
+Quest? yaroslavQuest = board.FindActiveQuest("Ярослав");
+if (yaroslavQuest != null) {
+    Console.WriteLine($"Ярослав сейчас: №{yaroslavQuest.Id} «{yaroslavQuest.Title}»");
+}
+
+Quest? sergeyQuest = board.FindActiveQuest("Сергей");
+if (sergeyQuest == null) {
+    Console.WriteLine("Сергей сейчас: свободен");
+}
+
+Console.WriteLine();
 Console.WriteLine(sergey.GetInfo());
 
 // === ЛИЧНЫЙ ПРОЕКТ: БИБЛИОТЕКА (ЭТАП 12) ===
-Console.WriteLine("\n=== БИБЛИОТЕКА: ОФОРМЛЕНИЕ ВЫДАЧИ ===");
+Console.WriteLine("\n=== БИБЛИОТЕКА: СОСТОЯНИЯ ВЫДАЧИ И ЗАНЯТОСТЬ ===");
 Library library = new Library("Городская библиотека");
 Book book1 = new Book("Мастер и Маргарита", "Михаил Булгаков", 1967, 480);
-Book book2 = new Book("1984", "Джордж Оруэлл", 1949, 328);
-book2.BorrowBook(); // Книга 2 уже выдана
-
 library.AddBook(book1);
-library.AddBook(book2);
 
-Loan loan1 = new Loan(501, "Иван Петров");
-Console.WriteLine($"Попытка оформить уже выданную книгу «1984»: {loan1.TryStart(book2)}");
-Console.WriteLine($"Старт оформления «Мастер и Маргарита»: {loan1.TryStart(book1)}");
-Console.WriteLine($"Завершение выдачи (книга списывается): {loan1.TryFinish()}");
-Console.WriteLine($"Повторное завершение той же выдачи: {loan1.TryFinish()}");
+Loan loan1 = new Loan(601, "Иван Петров");
+Loan loan2 = new Loan(602, "Анна Смирнова");
 
-Book? checkBook = library.FindBookByTitle("Мастер и Маргарита");
-if (checkBook != null) {
-    Console.WriteLine($"Проверка книги в каталоге: {checkBook.GetBookInfo()}");
-}
+Console.WriteLine($"Первая выдача книги: {library.TryIssueBook(loan1, "Мастер и Маргарита")}");
+Console.WriteLine($"Повторная выдача той же книги (занята): {library.TryIssueBook(loan2, "Мастер и Маргарита")}");
+Console.WriteLine($"Отмена первой выдачи: {loan1.TryCancel()}");
+Console.WriteLine($"Повторная выдача после отмены первой: {library.TryIssueBook(loan2, "Мастер и Маргарита")}");
+Console.WriteLine($"Книга сейчас занята: {library.IsBookBusy(book1)}");

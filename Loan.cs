@@ -2,20 +2,17 @@ public class Loan {
     public int Id { get; private set; }
     public string ReaderName { get; private set; }
     public Book? TargetBook { get; private set; }
-    public bool IsFinished { get; private set; }
+    public LoanStatus Status { get; private set; }
 
     public Loan(int id, string readerName) {
         Id = id;
         ReaderName = string.IsNullOrWhiteSpace(readerName) ? "Неизвестный читатель" : readerName.Trim();
         TargetBook = null;
-        IsFinished = false;
+        Status = LoanStatus.Open;
     }
 
     public bool TryStart(Book book) {
-        if (IsFinished) {
-            return false;
-        }
-        if (TargetBook != null) {
+        if (Status != LoanStatus.Open) {
             return false;
         }
         if (!book.IsAvailable) {
@@ -23,22 +20,34 @@ public class Loan {
         }
 
         TargetBook = book;
+        book.BorrowBook();
+        Status = LoanStatus.Active;
         return true;
     }
 
     public bool TryFinish() {
-        if (IsFinished) {
+        if (Status != LoanStatus.Active) {
             return false;
         }
         if (TargetBook == null) {
             return false;
         }
-        if (!TargetBook.IsAvailable) {
+
+        TargetBook.ReturnBook();
+        Status = LoanStatus.Returned;
+        return true;
+    }
+
+    public bool TryCancel() {
+        if (Status != LoanStatus.Open && Status != LoanStatus.Active) {
             return false;
         }
 
-        TargetBook.BorrowBook();
-        IsFinished = true;
+        if (Status == LoanStatus.Active && TargetBook != null) {
+            TargetBook.ReturnBook();
+        }
+
+        Status = LoanStatus.Cancelled;
         return true;
     }
 }
