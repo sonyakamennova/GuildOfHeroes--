@@ -1,19 +1,34 @@
 public class Book {
-    public string Title;
-    public string Author;
-    public int Year;
-    public int Pages;
-    public bool IsAvailable;
+    private string _title = "Без названия";
+
+    public string Title {
+        get {
+            return _title;
+        }
+
+        private set {
+            if (string.IsNullOrWhiteSpace(value)) {
+                _title = "Без названия";
+                return;
+            }
+
+            _title = value.Trim();
+        }
+    }
+
+    public string Author { get; private set; }
+    public int Year { get; private set; }
+    public int Pages { get; private set; }
+    public bool IsAvailable { get; private set; }
 
     public Book(string title, string author, int year, int pages) {
         Title = title;
-        Author = author;
-        Year = year;
-        Pages = pages;
+        Author = string.IsNullOrWhiteSpace(author) ? "Неизвестный автор" : author.Trim();
+        Year = year > 0 ? year : 2000;
+        Pages = pages > 0 ? pages : 1;
         IsAvailable = true;
     }
 
-    // Метод 1: добавление страниц (с параметром и защитой return)
     public void AddPages(int extraPages) {
         if (extraPages <= 0) {
             return;
@@ -22,7 +37,6 @@ public class Book {
         Pages += extraPages;
     }
 
-    // Метод 2: выдача книги читателю (изменяет состояние)
     public void BorrowBook() {
         if (!IsAvailable) {
             return;
@@ -31,7 +45,14 @@ public class Book {
         IsAvailable = false;
     }
 
-    // Метод 3: возврат строки с описанием книги (возвращаемое значение)
+    public void ReturnBook() {
+        if (IsAvailable) {
+            return;
+        }
+
+        IsAvailable = true;
+    }
+
     public string GetBookInfo() {
         string status = IsAvailable ? "Доступна" : "Выдана";
         return $"«{Title}» ({Author}, {Year} г.), стр.: {Pages} — [{status}]";
