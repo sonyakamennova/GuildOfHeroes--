@@ -17,64 +17,48 @@ guild.AddHero(artem);
 guild.AddHero(alexander);
 guild.AddHero(sergey);
 
-List<Hero> members = guild.GetMembers();
+Console.WriteLine($">>> {guild.Name}: участников {guild.MemberCount} <<<");
+Console.WriteLine();
 
-Console.WriteLine($">>> {guild.Name}: перекличка <<<");
-Console.WriteLine($"Участников: {guild.MemberCount}");
+QuestBoard board = new QuestBoard(guild);
 
-if (members.Count > 0) {
-    Console.WriteLine($"Первый: {members[0].Name}");
-    Console.WriteLine($"Последний: {members[members.Count - 1].Name}");
+Quest floatQuest = new Quest(101, "Вернуть поплавок", 100, 30);
+Console.WriteLine($"Поручение добавлено: {board.AddQuest(floatQuest)}");
+Console.WriteLine($">>> №{floatQuest.Id}: {floatQuest.Title} <<<");
+
+Console.WriteLine($"Назначение Сергея: {board.TryAssign(101, " сЕрГеЙ ")}");
+Hero? assigned = floatQuest.AssignedHero;
+if (assigned != null) {
+    Console.WriteLine($"Исполнитель: {assigned.Name}");
 }
+Console.WriteLine($"Опыт после назначения: {sergey.Experience}");
+
+Console.WriteLine($"Завершение: {board.TryComplete(101)}");
+Console.WriteLine($"Опыт после завершения: {sergey.Experience}");
+Console.WriteLine($"Повторное завершение: {board.TryComplete(101)}");
+Console.WriteLine($"Опыт после повтора: {sergey.Experience}");
 
 Console.WriteLine();
-foreach (Hero hero in members) {
-    Console.WriteLine(hero.GetInfo());
-    Console.WriteLine();
-}
-
-Hero? found = guild.FindHeroByName(" аРтЁм ");
-if (found != null) {
-    Console.WriteLine($"Найден по запросу « аРтЁм »: {found.Name}");
-} else {
-    Console.WriteLine("По запросу « аРтЁм » никого нет.");
-}
-
-Console.WriteLine($"Повтор Александра принят: {guild.AddHero(alexander)}");
-Console.WriteLine($"Удалён отсутствующий: {guild.RemoveHero("Борис")}");
-Console.WriteLine($"Участников после проверок: {guild.MemberCount}");
-
-Console.WriteLine($"Могут нести тяжёлые ящики (здоровье от 120): {guild.CountHealthy(120)}");
-
-Hero? strongest = guild.FindStrongest();
-if (strongest != null) {
-    Console.WriteLine($"Самый здоровый: {strongest.Name} ({strongest.Health})");
-}
+Console.WriteLine(floatQuest.GetInfo());
+Console.WriteLine(sergey.GetInfo());
 
 // === ЛИЧНЫЙ ПРОЕКТ: БИБЛИОТЕКА (ЭТАП 12) ===
-Console.WriteLine("\n=== БИБЛИОТЕКА: ПРОВЕРКА ЗАКРЫТОГО КАТАЛОГА ===");
+Console.WriteLine("\n=== БИБЛИОТЕКА: ОФОРМЛЕНИЕ ВЫДАЧИ ===");
 Library library = new Library("Городская библиотека");
 Book book1 = new Book("Мастер и Маргарита", "Михаил Булгаков", 1967, 480);
 Book book2 = new Book("1984", "Джордж Оруэлл", 1949, 328);
-Book book3 = new Book("Война и мир", "Лев Толстой", 1869, 1300);
+book2.BorrowBook(); // Книга 2 уже выдана
 
-Console.WriteLine($"Добавлена первая книга: {library.AddBook(book1)}");
-Console.WriteLine($"Добавлена вторая книга: {library.AddBook(book2)}");
-Console.WriteLine($"Добавлена третья книга: {library.AddBook(book3)}");
-Console.WriteLine($"Повтор с пробелами «  1984  » принят: {library.AddBook(new Book("  1984  ", "Джордж Оруэлл", 1949, 328))}");
-Console.WriteLine($"Всего книг до удаления: {library.BooksCount}");
+library.AddBook(book1);
+library.AddBook(book2);
 
-Book? foundBook = library.FindBookByTitle(" мастер и маргарита ");
-if (foundBook != null) {
-    foundBook.BorrowBook();
-    Console.WriteLine($"Найдена и выдана: {foundBook.GetBookInfo()}");
+Loan loan1 = new Loan(501, "Иван Петров");
+Console.WriteLine($"Попытка оформить уже выданную книгу «1984»: {loan1.TryStart(book2)}");
+Console.WriteLine($"Старт оформления «Мастер и Маргарита»: {loan1.TryStart(book1)}");
+Console.WriteLine($"Завершение выдачи (книга списывается): {loan1.TryFinish()}");
+Console.WriteLine($"Повторное завершение той же выдачи: {loan1.TryFinish()}");
+
+Book? checkBook = library.FindBookByTitle("Мастер и Маргарита");
+if (checkBook != null) {
+    Console.WriteLine($"Проверка книги в каталоге: {checkBook.GetBookInfo()}");
 }
-
-Book? missingBook = library.FindBookByTitle("Гарри Поттер");
-if (missingBook == null) {
-    Console.WriteLine("Книга «Гарри Поттер» не найдена (вернулся null).");
-}
-
-Console.WriteLine($"Доступных книг сейчас: {library.CountAvailableBooks()}");
-Console.WriteLine($"Удаление книги «1984»: {library.RemoveBook("1984")}");
-Console.WriteLine($"Всего книг после удаления: {library.BooksCount}");
