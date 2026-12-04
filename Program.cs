@@ -1,27 +1,14 @@
-﻿Hero yaroslav = new Hero("Ярослав", 100);
-Hero anastasia = new Hero("Анастасия", 90);
-Hero artem = new Hero("Артём", 120);
+﻿Book book1 = new Book("Мастер и Маргарита", "Михаил Булгаков", 1967, 480);
+Book book2 = new Book("1984", "Джордж Оруэлл", 1949, 328);
+Book book3 = new Book("Ведьмак: Последнее желание", "Анджей Сапковский", 1993, 320);
 
-yaroslav.Health = 75;
+book1.IsAvailable = false; // Проверяем, что объекты независимы (первую книгу взяли)
 
-Console.WriteLine(">>> Герой 1 <<<");
-Console.WriteLine($"Имя: {yaroslav.Name}");
-Console.WriteLine($"Здоровье: {yaroslav.Health}");
-Console.WriteLine($"Уровень: {yaroslav.Level}");
-Console.WriteLine($"Опыт: {yaroslav.Experience}");
+Console.WriteLine(">>> Книга 1 <<<");
+Console.WriteLine($"Название: {book1.Title} | Автор: {book1.Author} | Год: {book1.Year} | Стр.: {book1.Pages} | Доступна: {book1.IsAvailable}");
 
-Console.WriteLine();
+Console.WriteLine(">>> Книга 2 <<<");
+Console.WriteLine($"Название: {book2.Title} | Автор: {book2.Author} | Год: {book2.Year} | Стр.: {book2.Pages} | Доступна: {book2.IsAvailable}");
 
-Console.WriteLine(">>> Герой 2 <<<");
-Console.WriteLine($"Имя: {anastasia.Name}");
-Console.WriteLine($"Здоровье: {anastasia.Health}");
-Console.WriteLine($"Уровень: {anastasia.Level}");
-Console.WriteLine($"Опыт: {anastasia.Experience}");
-
-Console.WriteLine();
-
-Console.WriteLine(">>> Герой 3 <<<");
-Console.WriteLine($"Имя: {artem.Name}");
-Console.WriteLine($"Здоровье: {artem.Health}");
-Console.WriteLine($"Уровень: {artem.Level}");
-Console.WriteLine($"Опыт: {artem.Experience}");
+Console.WriteLine(">>> Книга 3 <<<");
+Console.WriteLine($"Название: {book3.Title} | Автор: {book3.Author} | Год: {book3.Year} | Стр.: {book3.Pages} | Доступна: {book3.IsAvailable}");
